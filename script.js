@@ -132,7 +132,7 @@ function openModal(type) {
                 <input type="file" id="fieldImageFile" accept="image/*">
             </div>
             <div class="form-group">
-                <label>Yoki rasm havolasi (URL)</label>
+                <label>Yoki rasm havolasi (URL) kiriting</label>
                 <input type="url" id="fieldImageUrl" placeholder="https://...">
             </div>
         `;
