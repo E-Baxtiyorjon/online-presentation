@@ -16,6 +16,8 @@ const deviceTabs = document.querySelectorAll('.device-tab');
 const pillIndicator = document.getElementById('pillIndicator');
 const modeBadge = document.getElementById('modeBadge');
 
+const LARGE_VIDEO_WARNING = "Hurmatli foydalanuvchi, yuklanayotgan video hajmi 10 MB dan ortiq bo‘lsa, sahifa qulay va tez ishlashi uchun uni YouTube’ga joylab yoki YouTube’dagi tayyor videoning havolasini olib kiritganingiz ma’qul!";
+
 function toNewUzbek(text) {
     if (!text) return '';
     return text
@@ -72,7 +74,6 @@ function initTheme() {
         document.body.classList.add('dark-mode');
         themeToggle.textContent = '☀️';
     }
-    // Har doim default (kompyuter) holatda ochiladi
     setDeviceMode('desktop');
 }
 
@@ -188,7 +189,7 @@ function openModal(type) {
                 <input type="url" id="fieldVideoUrl" placeholder="https://www.youtube.com/watch?v=...">
             </div>
             <div class="form-group">
-                <label>Yoki kompyuterdan video fayl yuklang</label>
+                <label>Yoki kompyuterdan video fayl yuklang (10 MB gacha)</label>
                 <input type="file" id="fieldVideoFile" accept="video/*">
             </div>
         `;
@@ -230,9 +231,10 @@ function closeModal() {
 }
 
 function readFileAsDataURL(file) {
-    return new Promise((resolve) => {
+    return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
         reader.readAsDataURL(file);
     });
 }
@@ -280,12 +282,17 @@ blockForm.addEventListener('submit', async (e) => {
         const videoFile = document.getElementById('fieldVideoFile').files[0];
 
         if (videoFile) {
+            if (videoFile.size > 10 * 1024 * 1024) {
+                alert(LARGE_VIDEO_WARNING);
+                return;
+            }
+            const base64Video = await readFileAsDataURL(videoFile);
             blocks.push({
                 id,
                 type: 'video',
                 isLocal: true,
                 title: toNewUzbek(document.getElementById('fieldTitle').value),
-                src: URL.createObjectURL(videoFile)
+                src: base64Video
             });
         } else if (videoUrl) {
             blocks.push({
@@ -357,10 +364,10 @@ function replaySingleQuiz(quizId) {
 
 function saveAndRender() {
     try {
-        const persistable = blocks.filter(b => !b.isLocal && b.type !== 'ppt');
+        const persistable = blocks.filter(b => b.type !== 'ppt');
         localStorage.setItem('lessonBlocks', JSON.stringify(persistable));
     } catch (e) {
-        console.warn("Xotira tõlganliği sababli katta fayl saqlanmadi.");
+        alert(LARGE_VIDEO_WARNING);
     }
     renderBlocks();
 }
