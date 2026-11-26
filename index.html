@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Onlayn Dars & Slayd Yaratuvçi</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="toolbar">
+        <div class="toolbar-brand">
+            <span class="brand-dot"></span>
+            <h1>DarsSlayd</h1>
+        </div>
+
+        <div class="toolbar-actions">
+            <button class="tool-btn" onclick="openModal('text')">📝 Ma'lumot</button>
+            <button class="tool-btn" onclick="openModal('image')">🖼️ Rasm</button>
+            <button class="tool-btn" onclick="openModal('text-image')">📑 Rasm + Ma'lumot</button>
+            <button class="tool-btn" onclick="openModal('video')">🎬 Video</button>
+            <button class="tool-btn" onclick="openModal('quiz')">❓ Savol tuziş</button>
+            <label class="tool-btn upload-label">
+                📂 PPT/PPTX yuklaş
+                <input type="file" id="pptInput" accept=".ppt,.pptx" hidden>
+            </label>
+        </div>
+
+        <div class="toolbar-controls">
+            <button id="replayAllBtn" class="control-btn replay-all" title="Barça testlarni qayta işlaş">🔄 Testlar</button>
+            <button id="clearBtn" class="control-btn danger" title="Barçasini õçiriş">🗑️</button>
+            <button id="themeToggle" class="control-btn" title="Rejimni õzgartiriş">🌙</button>
+        </div>
+    </header>
+
+    <main class="workspace">
+        <div id="a4Sheet" class="a4-page">
+            <div class="page-header">
+                <input type="text" id="lessonTitle" class="lesson-title-input" placeholder="Dars yoki taqdimot mavzusini kiriting..." value="Yangi Onlayn Dars">
+                <span class="page-badge">A4 Format</span>
+            </div>
+
+            <div id="slidesContainer" class="slides-container">
+                <div class="empty-state" id="emptyState">
+                    <p>Hali heç qanday slayd yoki blok qõşilmagan.</p>
+                    <span>Yuqoridagi tugmalar orqali ma'lumot, rasm, video, savol yoki PowerPoint fayl qõşing.</span>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div id="editorModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Blok qõşiş</h2>
+                <button class="close-btn" onclick="closeModal()">×</button>
+            </div>
+            <form id="blockForm">
+                <div id="modalFields"></div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-secondary" onclick="closeModal()">Bekor qiliş</button>
+                    <button type="submit" class="btn-primary">Sahifaga joylaş</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
