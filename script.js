@@ -31,13 +31,13 @@ function toNewUzbek(text) {
         .replace(/ch/g, 'ç');
 }
 
-function updatePillGlide(targetTab) {
+function positionPill(targetTab) {
     if (!targetTab || !pillIndicator) return;
     pillIndicator.style.width = `${targetTab.offsetWidth}px`;
     pillIndicator.style.transform = `translateX(${targetTab.offsetLeft - 4}px)`;
 }
 
-function setDeviceMode(mode, save = true) {
+function setDeviceMode(mode) {
     document.body.classList.remove('view-desktop', 'view-tablet', 'view-mobile');
     document.body.classList.add(`view-${mode}`);
 
@@ -52,8 +52,7 @@ function setDeviceMode(mode, save = true) {
     if (mode === 'tablet') modeBadge.textContent = 'Planşet • Tikka';
     if (mode === 'mobile') modeBadge.textContent = 'Telefon / TV';
 
-    updatePillGlide(activeTab);
-    if (save) localStorage.setItem('deviceViewMode', mode);
+    positionPill(activeTab);
 }
 
 deviceTabs.forEach(tab => {
@@ -64,7 +63,7 @@ deviceTabs.forEach(tab => {
 
 window.addEventListener('resize', () => {
     const activeTab = document.querySelector('.device-tab.active');
-    updatePillGlide(activeTab);
+    positionPill(activeTab);
 });
 
 function initTheme() {
@@ -73,8 +72,8 @@ function initTheme() {
         document.body.classList.add('dark-mode');
         themeToggle.textContent = '☀️';
     }
-    const savedMode = localStorage.getItem('deviceViewMode') || 'desktop';
-    setDeviceMode(savedMode, false);
+    // Har doim default (kompyuter) holatda ochiladi
+    setDeviceMode('desktop');
 }
 
 themeToggle.addEventListener('click', () => {
