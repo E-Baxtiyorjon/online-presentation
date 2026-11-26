@@ -11,6 +11,22 @@ const themeToggle = document.getElementById('themeToggle');
 const lessonTitleInput = document.getElementById('lessonTitle');
 const pptInput = document.getElementById('pptInput');
 const clearBtn = document.getElementById('clearBtn');
+const replayAllBtn = document.getElementById('replayAllBtn');
+
+function toNewUzbek(text) {
+    if (!text) return '';
+    return text
+        .replace(/O['ʻ‘’`]/g, 'Õ')
+        .replace(/o['ʻ‘’`]/g, 'õ')
+        .replace(/G['ʻ‘’`]/g, 'Ğ')
+        .replace(/g['ʻ‘’`]/g, 'ğ')
+        .replace(/SH/g, 'Ş')
+        .replace(/Sh/g, 'Ş')
+        .replace(/sh/g, 'ş')
+        .replace(/CH/g, 'Ç')
+        .replace(/Ch/g, 'Ç')
+        .replace(/ch/g, 'ç');
+}
 
 function initTheme() {
     const savedTheme = localStorage.getItem('themeMode');
@@ -27,13 +43,23 @@ themeToggle.addEventListener('click', () => {
     localStorage.setItem('themeMode', isDark ? 'dark' : 'light');
 });
 
-lessonTitleInput.value = localStorage.getItem('lessonTitle') || 'Yangi Onlayn Dars';
+lessonTitleInput.value = toNewUzbek(localStorage.getItem('lessonTitle') || 'Yangi Onlayn Dars');
 lessonTitleInput.addEventListener('input', (e) => {
-    localStorage.setItem('lessonTitle', e.target.value);
+    const converted = toNewUzbek(e.target.value);
+    e.target.value = converted;
+    localStorage.setItem('lessonTitle', converted);
+});
+
+replayAllBtn.addEventListener('click', () => {
+    const allQuizOptions = document.querySelectorAll('.quiz-option');
+    allQuizOptions.forEach(btn => {
+        btn.disabled = false;
+        btn.classList.remove('correct', 'wrong');
+    });
 });
 
 clearBtn.addEventListener('click', () => {
-    if (confirm("Barcha slayd va ma'lumotlarni o'chirmoqchimisiz?")) {
+    if (confirm(toNewUzbek("Barcha slayd va ma'lumotlarni o'chirmoqchimisiz?"))) {
         blocks = [];
         saveAndRender();
     }
@@ -63,7 +89,7 @@ function openModal(type) {
     modalFields.innerHTML = '';
 
     if (type === 'text') {
-        modalTitle.textContent = "Ma'lumot qo'shish";
+        modalTitle.textContent = "Ma'lumot qõşiş";
         modalFields.innerHTML = `
             <div class="form-group">
                 <label>Sarlavha</label>
@@ -75,7 +101,7 @@ function openModal(type) {
             </div>
         `;
     } else if (type === 'image') {
-        modalTitle.textContent = "Rasm joylash";
+        modalTitle.textContent = "Rasm joylaş";
         modalFields.innerHTML = `
             <div class="form-group">
                 <label>Rasm sarlavhasi (ixtiyoriy)</label>
@@ -91,7 +117,7 @@ function openModal(type) {
             </div>
         `;
     } else if (type === 'text-image') {
-        modalTitle.textContent = "Rasm va Ma'lumot qo'shish";
+        modalTitle.textContent = "Rasm va Ma'lumot qõşiş";
         modalFields.innerHTML = `
             <div class="form-group">
                 <label>Sarlavha</label>
@@ -99,7 +125,7 @@ function openModal(type) {
             </div>
             <div class="form-group">
                 <label>Ma'lumot matni</label>
-                <textarea id="fieldText" required placeholder="Rasm yonida turuvchi matn..."></textarea>
+                <textarea id="fieldText" required placeholder="Rasm yonida turuvçi matn..."></textarea>
             </div>
             <div class="form-group">
                 <label>Qurilmadan rasm tanlang</label>
@@ -111,7 +137,7 @@ function openModal(type) {
             </div>
         `;
     } else if (type === 'video') {
-        modalTitle.textContent = "Video joylash";
+        modalTitle.textContent = "Video joylaş";
         modalFields.innerHTML = `
             <div class="form-group">
                 <label>Video sarlavhasi</label>
@@ -127,7 +153,7 @@ function openModal(type) {
             </div>
         `;
     } else if (type === 'quiz') {
-        modalTitle.textContent = "Test savoli tuzish";
+        modalTitle.textContent = "Test savoli tuziş";
         modalFields.innerHTML = `
             <div class="form-group">
                 <label>Savol matni</label>
@@ -146,7 +172,7 @@ function openModal(type) {
                 <input type="text" id="opt2" required placeholder="3-javob">
             </div>
             <div class="form-group">
-                <label>To'g'ri javob</label>
+                <label>Tõğri javob</label>
                 <select id="correctOpt">
                     <option value="0">A variant</option>
                     <option value="1">B variant</option>
@@ -185,8 +211,8 @@ blockForm.addEventListener('submit', async (e) => {
         blocks.push({
             id,
             type: 'text',
-            title: document.getElementById('fieldTitle').value,
-            text: document.getElementById('fieldText').value
+            title: toNewUzbek(document.getElementById('fieldTitle').value),
+            text: toNewUzbek(document.getElementById('fieldText').value)
         });
     } else if (currentBlockType === 'image' || currentBlockType === 'text-image') {
         const fileInput = document.getElementById('fieldImageFile');
@@ -205,8 +231,8 @@ blockForm.addEventListener('submit', async (e) => {
         blocks.push({
             id,
             type: currentBlockType,
-            title: document.getElementById('fieldTitle').value,
-            text: currentBlockType === 'text-image' ? document.getElementById('fieldText').value : '',
+            title: toNewUzbek(document.getElementById('fieldTitle').value),
+            text: currentBlockType === 'text-image' ? toNewUzbek(document.getElementById('fieldText').value) : '',
             image: imgSrc
         });
     } else if (currentBlockType === 'video') {
@@ -218,7 +244,7 @@ blockForm.addEventListener('submit', async (e) => {
                 id,
                 type: 'video',
                 isLocal: true,
-                title: document.getElementById('fieldTitle').value,
+                title: toNewUzbek(document.getElementById('fieldTitle').value),
                 src: URL.createObjectURL(videoFile)
             });
         } else if (videoUrl) {
@@ -226,7 +252,7 @@ blockForm.addEventListener('submit', async (e) => {
                 id,
                 type: 'video',
                 isLocal: false,
-                title: document.getElementById('fieldTitle').value,
+                title: toNewUzbek(document.getElementById('fieldTitle').value),
                 src: convertYoutubeUrl(videoUrl)
             });
         } else {
@@ -237,11 +263,11 @@ blockForm.addEventListener('submit', async (e) => {
         blocks.push({
             id,
             type: 'quiz',
-            question: document.getElementById('fieldQuestion').value,
+            question: toNewUzbek(document.getElementById('fieldQuestion').value),
             options: [
-                document.getElementById('opt0').value,
-                document.getElementById('opt1').value,
-                document.getElementById('opt2').value
+                toNewUzbek(document.getElementById('opt0').value),
+                toNewUzbek(document.getElementById('opt1').value),
+                toNewUzbek(document.getElementById('opt2').value)
             ],
             correct: parseInt(document.getElementById('correctOpt').value)
         });
@@ -263,11 +289,30 @@ function moveBlock(index, direction) {
     saveAndRender();
 }
 
-function checkAnswer(btn, isCorrect) {
+function checkAnswer(btn, selectedIndex, correctIndex) {
     const parent = btn.parentElement;
     const buttons = parent.querySelectorAll('.quiz-option');
-    buttons.forEach(b => b.disabled = true);
-    btn.classList.add(isCorrect ? 'correct' : 'wrong');
+
+    buttons.forEach((b, idx) => {
+        b.disabled = true;
+        if (idx === correctIndex) {
+            b.classList.add('correct');
+        }
+    });
+
+    if (selectedIndex !== correctIndex) {
+        btn.classList.add('wrong');
+    }
+}
+
+function replaySingleQuiz(quizId) {
+    const container = document.getElementById(`quiz-opts-${quizId}`);
+    if (!container) return;
+    const buttons = container.querySelectorAll('.quiz-option');
+    buttons.forEach(btn => {
+        btn.disabled = false;
+        btn.classList.remove('correct', 'wrong');
+    });
 }
 
 function saveAndRender() {
@@ -275,7 +320,7 @@ function saveAndRender() {
         const persistable = blocks.filter(b => !b.isLocal && b.type !== 'ppt');
         localStorage.setItem('lessonBlocks', JSON.stringify(persistable));
     } catch (e) {
-        console.warn("Xotira to'lganligi sababli katta fayl saqlanmadi.");
+        console.warn("Xotira tõlganliği sababli katta fayl saqlanmadi.");
     }
     renderBlocks();
 }
@@ -292,24 +337,29 @@ function renderBlocks() {
         const card = document.createElement('div');
         card.className = 'slide-block';
 
+        const replayBtn = block.type === 'quiz'
+            ? `<button class="block-btn replay" onclick="replaySingleQuiz(${block.id})" title="Testni qayta işlaş">🔄 Qayta işlaş</button>`
+            : '';
+
         const controls = `
             <div class="block-actions">
+                ${replayBtn}
                 <button class="block-btn" onclick="moveBlock(${index}, -1)" title="Yuqoriga">↑</button>
                 <button class="block-btn" onclick="moveBlock(${index}, 1)" title="Pastga">↓</button>
-                <button class="block-btn delete" onclick="deleteBlock(${block.id})" title="O'chirish">✕</button>
+                <button class="block-btn delete" onclick="deleteBlock(${block.id})" title="Õçiriş">✕</button>
             </div>
         `;
 
         if (block.type === 'text') {
-            card.innerHTML = `${controls}<h3>${block.title}</h3><p>${block.text}</p>`;
+            card.innerHTML = `${controls}<h3>${toNewUzbek(block.title)}</h3><p>${toNewUzbek(block.text)}</p>`;
         } else if (block.type === 'image') {
-            card.innerHTML = `${controls}${block.title ? `<h3>${block.title}</h3>` : ''}<img src="${block.image}" class="slide-img" alt="Rasm">`;
+            card.innerHTML = `${controls}${block.title ? `<h3>${toNewUzbek(block.title)}</h3>` : ''}<img src="${block.image}" class="slide-img" alt="Rasm">`;
         } else if (block.type === 'text-image') {
             card.innerHTML = `
                 ${controls}
-                <h3>${block.title}</h3>
+                <h3>${toNewUzbek(block.title)}</h3>
                 <div class="split-layout">
-                    <p>${block.text}</p>
+                    <p>${toNewUzbek(block.text)}</p>
                     <img src="${block.image}" alt="Slayd rasmi">
                 </div>
             `;
@@ -317,14 +367,14 @@ function renderBlocks() {
             const player = block.isLocal
                 ? `<video src="${block.src}" controls></video>`
                 : `<iframe src="${block.src}" allowfullscreen></iframe>`;
-            card.innerHTML = `${controls}<h3>${block.title}</h3><div class="video-wrapper">${player}</div>`;
+            card.innerHTML = `${controls}<h3>${toNewUzbek(block.title)}</h3><div class="video-wrapper">${player}</div>`;
         } else if (block.type === 'quiz') {
             const optionsHtml = block.options.map((opt, idx) => `
-                <button class="quiz-option" onclick="checkAnswer(this, ${idx === block.correct})">
-                    ${String.fromCharCode(65 + idx)}) ${opt}
+                <button class="quiz-option" onclick="checkAnswer(this, ${idx}, ${block.correct})">
+                    ${String.fromCharCode(65 + idx)}) ${toNewUzbek(opt)}
                 </button>
             `).join('');
-            card.innerHTML = `${controls}<h3>❓ ${block.question}</h3><div class="quiz-options">${optionsHtml}</div>`;
+            card.innerHTML = `${controls}<h3>❓ ${toNewUzbek(block.question)}</h3><div id="quiz-opts-${block.id}" class="quiz-options">${optionsHtml}</div>`;
         } else if (block.type === 'ppt') {
             card.innerHTML = `
                 ${controls}
@@ -336,7 +386,7 @@ function renderBlocks() {
                             <p>PowerPoint taqdimot fayli • ${block.fileSize}</p>
                         </div>
                     </div>
-                    <a href="${block.fileUrl}" download="${block.fileName}" class="ppt-download">Yuklab olish</a>
+                    <a href="${block.fileUrl}" download="${block.fileName}" class="ppt-download">Yuklab oliş</a>
                 </div>
             `;
         }
