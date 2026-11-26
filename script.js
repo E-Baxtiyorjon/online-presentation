@@ -12,6 +12,9 @@ const lessonTitleInput = document.getElementById('lessonTitle');
 const pptInput = document.getElementById('pptInput');
 const clearBtn = document.getElementById('clearBtn');
 const replayAllBtn = document.getElementById('replayAllBtn');
+const deviceTabs = document.querySelectorAll('.device-tab');
+const pillIndicator = document.getElementById('pillIndicator');
+const modeBadge = document.getElementById('modeBadge');
 
 function toNewUzbek(text) {
     if (!text) return '';
@@ -28,12 +31,50 @@ function toNewUzbek(text) {
         .replace(/ch/g, 'ç');
 }
 
+function updatePillGlide(targetTab) {
+    if (!targetTab || !pillIndicator) return;
+    pillIndicator.style.width = `${targetTab.offsetWidth}px`;
+    pillIndicator.style.transform = `translateX(${targetTab.offsetLeft - 4}px)`;
+}
+
+function setDeviceMode(mode, save = true) {
+    document.body.classList.remove('view-desktop', 'view-tablet', 'view-mobile');
+    document.body.classList.add(`view-${mode}`);
+
+    let activeTab = null;
+    deviceTabs.forEach(tab => {
+        const isMatch = tab.dataset.mode === mode;
+        tab.classList.toggle('active', isMatch);
+        if (isMatch) activeTab = tab;
+    });
+
+    if (mode === 'desktop') modeBadge.textContent = 'A4 • Kompyuter';
+    if (mode === 'tablet') modeBadge.textContent = 'Planşet • Tikka';
+    if (mode === 'mobile') modeBadge.textContent = 'Telefon / TV';
+
+    updatePillGlide(activeTab);
+    if (save) localStorage.setItem('deviceViewMode', mode);
+}
+
+deviceTabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+        setDeviceMode(tab.dataset.mode);
+    });
+});
+
+window.addEventListener('resize', () => {
+    const activeTab = document.querySelector('.device-tab.active');
+    updatePillGlide(activeTab);
+});
+
 function initTheme() {
     const savedTheme = localStorage.getItem('themeMode');
     if (savedTheme === 'dark') {
         document.body.classList.add('dark-mode');
         themeToggle.textContent = '☀️';
     }
+    const savedMode = localStorage.getItem('deviceViewMode') || 'desktop';
+    setDeviceMode(savedMode, false);
 }
 
 themeToggle.addEventListener('click', () => {
@@ -342,11 +383,13 @@ function renderBlocks() {
             : '';
 
         const controls = `
-            <div class="block-actions">
-                ${replayBtn}
-                <button class="block-btn" onclick="moveBlock(${index}, -1)" title="Yuqoriga">↑</button>
-                <button class="block-btn" onclick="moveBlock(${index}, 1)" title="Pastga">↓</button>
-                <button class="block-btn delete" onclick="deleteBlock(${block.id})" title="Õçiriş">✕</button>
+            <div class="block-top-bar">
+                <div class="block-actions">
+                    ${replayBtn}
+                    <button class="block-btn" onclick="moveBlock(${index}, -1)" title="Yuqoriga">↑</button>
+                    <button class="block-btn" onclick="moveBlock(${index}, 1)" title="Pastga">↓</button>
+                    <button class="block-btn delete" onclick="deleteBlock(${block.id})" title="Õçiriş">✕</button>
+                </div>
             </div>
         `;
 

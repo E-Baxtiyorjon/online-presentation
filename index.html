@@ -13,6 +13,13 @@
             <h1>DarsSlayd</h1>
         </div>
 
+        <div class="device-switcher" role="tablist" aria-label="Ekran rejimi">
+            <div class="pill-indicator" id="pillIndicator"></div>
+            <button type="button" class="device-tab active" data-mode="desktop">💻 Kompyuter</button>
+            <button type="button" class="device-tab" data-mode="tablet">📱 Planşet</button>
+            <button type="button" class="device-tab" data-mode="mobile">📺 Telefon / TV</button>
+        </div>
+
         <div class="toolbar-actions">
             <button class="tool-btn" onclick="openModal('text')">📝 Ma'lumot</button>
             <button class="tool-btn" onclick="openModal('image')">🖼️ Rasm</button>
@@ -36,7 +43,7 @@
         <div id="a4Sheet" class="a4-page">
             <div class="page-header">
                 <input type="text" id="lessonTitle" class="lesson-title-input" placeholder="Dars yoki taqdimot mavzusini kiriting..." value="Yangi Onlayn Dars">
-                <span class="page-badge">A4 Format</span>
+                <span class="page-badge" id="modeBadge">A4 • Kompyuter</span>
             </div>
 
             <div id="slidesContainer" class="slides-container">

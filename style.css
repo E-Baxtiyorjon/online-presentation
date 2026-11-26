@@ -3,11 +3,12 @@
     --bg-toolbar: #ffffff;
     --bg-a4: #ffffff;
     --bg-card: #f8f9fa;
+    --bg-pill-track: #e2e8f0;
     --text-primary: #171717;
     --text-secondary: #495057;
     --border-color: #dee2e6;
     --accent: #2563eb;
-    --accent-hover: #1d4ed8;
+    --accent-text: #ffffff;
     --danger: #dc2626;
     --shadow-a4: 0 10px 30px rgba(0, 0, 0, 0.12);
 }
@@ -17,11 +18,12 @@ body.dark-mode {
     --bg-toolbar: #161b22;
     --bg-a4: #1c2128;
     --bg-card: #22272e;
+    --bg-pill-track: #0d1117;
     --text-primary: #f0f6fc;
     --text-secondary: #8b949e;
     --border-color: #30363d;
     --accent: #3cff2a;
-    --accent-hover: #32d923;
+    --accent-text: #0d1117;
     --danger: #f85149;
     --shadow-a4: 0 12px 35px rgba(0, 0, 0, 0.5);
 }
@@ -50,7 +52,7 @@ body {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 16px;
+    gap: 14px;
     flex-wrap: wrap;
 }
 
@@ -70,6 +72,53 @@ body {
 .toolbar-brand h1 {
     font-size: 1.2rem;
     font-weight: 700;
+}
+
+/* Tab Pill Glide Switcher */
+.device-switcher {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    background-color: var(--bg-pill-track);
+    border: 1px solid var(--border-color);
+    border-radius: 999px;
+    padding: 4px;
+    gap: 2px;
+}
+
+.pill-indicator {
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    height: calc(100% - 8px);
+    background-color: var(--accent);
+    border-radius: 999px;
+    box-shadow: 0 0 0 2px rgba(60, 255, 42, 0.25);
+    transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    z-index: 1;
+}
+
+body:not(.dark-mode) .pill-indicator {
+    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.25);
+}
+
+.device-tab {
+    position: relative;
+    z-index: 2;
+    background: transparent;
+    border: none;
+    color: var(--text-secondary);
+    padding: 6px 14px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: color 0.25s ease;
+    white-space: nowrap;
+}
+
+.device-tab.active {
+    color: var(--accent-text);
 }
 
 .toolbar-actions {
@@ -144,12 +193,93 @@ body {
     background-color: var(--bg-a4);
     box-shadow: var(--shadow-a4);
     border: 1px solid var(--border-color);
-    border-radius: 4px;
+    border-radius: 6px;
     padding: 20mm;
     display: flex;
     flex-direction: column;
     gap: 24px;
-    transition: background-color 0.25s;
+    transition: width 0.35s ease, padding 0.35s ease, background-color 0.25s;
+}
+
+/* Planşet rejimi (Tikka va o'rtalashgan tugmalar) */
+body.view-tablet .toolbar {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+body.view-tablet .toolbar-actions,
+body.view-tablet .toolbar-controls {
+    justify-content: center;
+}
+
+body.view-tablet .a4-page {
+    width: 680px;
+    max-width: 100%;
+    padding: 28px;
+    border-radius: 18px;
+}
+
+body.view-tablet .split-layout {
+    grid-template-columns: 1fr;
+}
+
+body.view-tablet .quiz-options {
+    align-items: center;
+}
+
+body.view-tablet .quiz-option {
+    text-align: center;
+    width: 100%;
+}
+
+/* Telefon / Smart TV rejimi */
+body.view-mobile .toolbar {
+    flex-direction: column;
+    align-items: center;
+    padding: 12px;
+}
+
+body.view-mobile .toolbar-actions {
+    justify-content: center;
+    width: 100%;
+}
+
+body.view-mobile .tool-btn {
+    flex: 1 1 calc(50% - 8px);
+    justify-content: center;
+    font-size: 0.95rem;
+    padding: 10px;
+}
+
+body.view-mobile .toolbar-controls {
+    justify-content: center;
+    width: 100%;
+}
+
+body.view-mobile .a4-page {
+    width: 440px;
+    max-width: 100%;
+    min-height: auto;
+    padding: 18px;
+    border-radius: 22px;
+}
+
+body.view-mobile .lesson-title-input {
+    font-size: 1.4rem;
+}
+
+body.view-mobile .split-layout {
+    grid-template-columns: 1fr;
+}
+
+body.view-mobile .slide-block p {
+    font-size: 1.05rem;
+}
+
+body.view-mobile .quiz-option {
+    font-size: 1.05rem;
+    padding: 14px;
 }
 
 .page-header {
@@ -216,10 +346,13 @@ body {
     border-color: var(--accent);
 }
 
+.block-top-bar {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 8px;
+}
+
 .block-actions {
-    position: absolute;
-    top: 12px;
-    right: 12px;
     display: flex;
     gap: 6px;
     flex-wrap: wrap;
@@ -230,9 +363,9 @@ body {
     border: 1px solid var(--border-color);
     color: var(--text-primary);
     border-radius: 6px;
-    padding: 4px 8px;
+    padding: 4px 9px;
     font-size: 0.8rem;
-    font-weight: 500;
+    font-weight: 600;
     cursor: pointer;
     transition: all 0.2s;
 }
@@ -250,7 +383,7 @@ body {
 .slide-block h3 {
     font-size: 1.2rem;
     margin-bottom: 10px;
-    padding-right: 175px;
+    line-height: 1.4;
 }
 
 .slide-block p {
@@ -371,16 +504,12 @@ body.dark-mode .quiz-option.wrong {
 
 .ppt-download {
     background-color: var(--accent);
-    color: #000;
+    color: var(--accent-text);
     font-weight: 600;
     text-decoration: none;
     padding: 8px 14px;
     border-radius: 8px;
     font-size: 0.85rem;
-}
-
-body:not(.dark-mode) .ppt-download {
-    color: #fff;
 }
 
 .modal {
@@ -469,11 +598,7 @@ body:not(.dark-mode) .ppt-download {
 
 .btn-primary {
     background-color: var(--accent);
-    color: #000;
-}
-
-body:not(.dark-mode) .btn-primary {
-    color: #fff;
+    color: var(--accent-text);
 }
 
 .btn-secondary {
@@ -491,10 +616,5 @@ body:not(.dark-mode) .btn-primary {
 
     .split-layout {
         grid-template-columns: 1fr;
-    }
-
-    .slide-block h3 {
-        padding-right: 0;
-        margin-top: 34px;
     }
 }
